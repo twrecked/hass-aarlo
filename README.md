@@ -33,7 +33,7 @@ _Aarlo_ provides, amongst other things:
 - [Requirements](#requirements)
 - [What's New & Changed Defaults in v0.9](#whats-new--changed-defaults-in-v09)
 - [Installing the Integration](#installing-the-integration)
-  - [HACS](#hacs)
+  - [HACS](#hacs-recommended)
   - [Manual Installation](#manual-installation)
 - [Adding and Configuring the Integration](#adding-and-configuring-the-integration)
   - [Two-Factor Authentication (2FA)](#two-factor-authentication-2fa)
