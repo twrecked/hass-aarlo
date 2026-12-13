@@ -1,0 +1,234 @@
+{
+  "config": {
+    "abort": {
+      "single_instance_allowed": "يُسمح بنسخة واحدة فقط من Aarlo.",
+      "reauth_successful": "تمت إعادة المصادقة بنجاح.",
+      "reauth_failed": "فشلت إعادة المصادقة.",
+      "reconfigure_successful": "تمت إعادة الإعداد بنجاح",
+      "reconfigure_failed": "فشلت إعادة الإعداد."
+    },
+    "error": {
+      "missing_imap_fields": "يرجى ملء جميع حقول المصادقة الثنائية الخاصة بـ IMAP.",
+      "missing_restapi_fields": "يرجى ملء جميع حقول المصادقة الثنائية الخاصة بـ RESTAPI.",
+      "invalid_auth": "اسم المستخدم أو كلمة المرور غير صحيحة."
+    },
+    "step": {
+      "user": {
+        "title": "بيانات تسجيل الدخول إلى Arlo",
+        "description": "أدخل بيانات حساب Arlo الخاص بـ Home Assistant.\nأدخل بيانات المصادقة الثنائية إذا لزم الأمر.\nلضبط الإعدادات بدقة، راجع الملف '/config/aarlo.yaml'.",
+        "data": {
+          "username": "اسم المستخدم",
+          "password": "كلمة المرور",
+          "tfa_type": "آلية المصادقة الثنائية",
+          "tfa_host": "خادم المصادقة الثنائية",
+          "tfa_username": "اسم مستخدم المصادقة الثنائية",
+          "tfa_password": "كلمة مرور المصادقة الثنائية",
+          "add_aarlo_prefix": "استخدام البادئة `aarlo_` للكيانات",
+          "name": "اسم التكامل (اختياري، الافتراضي 'Aarlo for username')",
+          "device_first_naming": "تسمية الكيانات باسم الجهاز أولًا"
+        }
+      },
+      "reauth_confirm": {
+        "title": "إعادة المصادقة",
+        "description": "يرجى إدخال كلمة المرور المحدّثة لـ {username}.",
+        "data": {
+          "password": "كلمة المرور",
+          "tfa_password": "كلمة مرور المصادقة الثنائية"
+        }
+      },
+      "reconfigure": {
+        "title": "إعادة إعداد بيانات تسجيل الدخول إلى Arlo",
+        "description": "حدّث بيانات اعتماد حساب Arlo أو بيانات المصادقة الثنائية.",
+        "data": {
+          "username": "اسم المستخدم",
+          "password": "كلمة المرور",
+          "tfa_type": "آلية المصادقة الثنائية",
+          "tfa_host": "خادم المصادقة الثنائية",
+          "tfa_username": "اسم مستخدم المصادقة الثنائية",
+          "tfa_password": "كلمة مرور المصادقة الثنائية",
+          "add_aarlo_prefix": "استخدام البادئة `aarlo_` للكيانات"
+        }
+      }
+    }
+  },
+  "options": {
+    "step": {
+      "general": {
+        "title": "إعدادات الواجهة الخلفية والوسائط",
+        "description": "اضبط بروتوكول تدفق الأحداث وعميل HTTP وتخزين التسجيلات محليًا.\nاترك مجلد الوسائط فارغًا للبث عند الطلب.",
+        "data": {
+          "backend": "الواجهة الخلفية لتدفق الأحداث",
+          "http_backend": "الواجهة الخلفية لعميل HTTP",
+          "save_media_to": "قالب مسار حفظ الوسائط",
+          "media_retention_days": "مدة الاحتفاظ بالوسائط بالأيام (0 للاحتفاظ بها دون حد)",
+          "hide_base_station_alarms": "إخفاء إنذارات المحطة الأساسية عند وجود موقع"
+        }
+      },
+      "alarm_control_panel": {
+        "title": "إعدادات الإنذار",
+        "description": "عيّن أسماء الأوضاع ومتطلبات الإنذار الأخرى.",
+        "data": {
+          "alarm_control_panel_code": "رمز التفعيل/التعطيل",
+          "alarm_control_panel_disarmed_mode_name": "اسم وضع التعطيل",
+          "alarm_control_panel_home_mode_name": "اسم وضع المنزل",
+          "alarm_control_panel_away_mode_name": "اسم وضع الخروج",
+          "alarm_control_panel_night_mode_name": "اسم الوضع الليلي",
+          "alarm_control_panel_command_template": "قالب الأمر",
+          "alarm_control_panel_trigger_time": "مدة الإطلاق",
+          "alarm_control_panel_alarm_volume": "مستوى صوت الإنذار",
+          "alarm_control_panel_code_arm_required": "الرمز مطلوب للتفعيل",
+          "alarm_control_panel_code_disarm_required": "الرمز مطلوب للتعطيل"
+        }
+      },
+      "binary_sensor": {
+        "title": "المستشعرات الثنائية",
+        "description": "ما المستشعرات الثنائية التي تريد تفعيلها؟\n\nملاحظة: لن تتوفر كل المستشعرات على كل جهاز.",
+        "data": {
+          "binary_sensor_sound": "اكتشاف الصوت",
+          "binary_sensor_motion": "اكتشاف الحركة",
+          "sensor_recent_activity": "اكتشاف نشاط حديث",
+          "binary_sensor_ding": "ضغطات جرس الباب",
+          "binary_sensor_cry": "اكتشاف البكاء",
+          "binary_sensor_connectivity": "اتصال الجهاز",
+          "binary_sensor_contact": "مستشعرات الفتح/الإغلاق",
+          "binary_sensor_light": "مستشعرات السطوع",
+          "binary_sensor_tamper": "اكتشاف العبث",
+          "binary_sensor_leak": "اكتشاف التسرّب"
+        }
+      },
+      "sensor": {
+        "title": "المستشعرات",
+        "description": "ما المستشعرات التي تريد تفعيلها؟\nملاحظة: لن تتوفر كل المستشعرات على كل جهاز.",
+        "data": {
+          "sensor_last_capture": "وقت آخر التقاط",
+          "sensor_total_cameras": "إجمالي عدد الكاميرات المكتشفة",
+          "sensor_captured_today": "عدد مقاطع الفيديو/اللقطات الملتقطة اليوم",
+          "sensor_battery_level": "مستوى بطارية الجهاز",
+          "sensor_signal_strength": "قوة إشارة WiFi",
+          "sensor_temperature": "درجة حرارة الغرفة",
+          "sensor_humidity": "رطوبة الغرفة",
+          "sensor_air_quality": "جودة الهواء"
+        }
+      },
+      "switch": {
+        "title": "المفاتيح",
+        "description": "ما المفاتيح التي تريد تفعيلها؟\nملاحظة: لن تتوفر كل المفاتيح لكل جهاز.",
+        "data": {
+          "switch_snapshot": "مفاتيح لطلب التقاط لقطة من الكاميرات",
+          "switch_snapshot_timeout": "مهلة لقطة الكاميرا",
+          "switch_doorbell_silence": "مفاتيح لكتم رنين جرس الباب"
+        }
+      }
+    }
+  },
+  "services": {
+    "camera_request_snapshot": {
+      "name": "طلب لقطة من الكاميرا",
+      "description": "طلب التقاط لقطة من الكاميرا."
+    },
+    "camera_request_snapshot_to_file": {
+      "name": "طلب لقطة من الكاميرا إلى ملف",
+      "description": "طلب التقاط لقطة من الكاميرا وحفظها في ملف.",
+      "fields": {
+        "filename": {
+          "name": "اسم الملف",
+          "description": "اسم الملف المراد الحفظ فيه."
+        }
+      }
+    },
+    "camera_request_video_to_file": {
+      "name": "طلب فيديو من الكاميرا إلى ملف",
+      "description": "طلب تسجيل فيديو من الكاميرا وحفظه في ملف.",
+      "fields": {
+        "filename": {
+          "name": "اسم الملف",
+          "description": "اسم الملف المراد الحفظ فيه."
+        }
+      }
+    },
+    "camera_stop_activity": {
+      "name": "إيقاف نشاط الكاميرا",
+      "description": "طلب إيقاف الكاميرا لأي شيء تقوم به."
+    },
+    "camera_start_recording": {
+      "name": "بدء تسجيل الكاميرا",
+      "description": "طلب بدء الكاميرا بالتسجيل إلى المكتبة.",
+      "fields": {
+        "duration": {
+          "name": "المدة",
+          "description": "مدة التسجيل."
+        }
+      }
+    },
+    "camera_stop_recording": {
+      "name": "إيقاف تسجيل الكاميرا",
+      "description": "طلب إيقاف الكاميرا عن التسجيل."
+    },
+    "restart_device": {
+      "name": "محاولة إعادة تشغيل جهاز",
+      "description": "طلب إعادة تشغيل جهاز (يتطلب صلاحيات المسؤول)."
+    },
+    "alarm_set_mode": {
+      "name": "تعيين وضع الإنذار",
+      "description": "تغيير وضع المحطة الأساسية.",
+      "fields": {
+        "mode": {
+          "name": "الوضع",
+          "description": "الوضع المراد التغيير إليه."
+        }
+      }
+    },
+    "siren_on": {
+      "name": "تشغيل صفارة الإنذار",
+      "description": "تشغيل صفارة إنذار بمستوى صوت ومدة محددين.",
+      "fields": {
+        "volume": {
+          "name": "مستوى الصوت",
+          "description": "مدى ارتفاع الصوت."
+        },
+        "duration": {
+          "name": "المدة",
+          "description": "مدة إطلاق الصوت."
+        }
+      }
+    },
+    "siren_off": {
+      "name": "إيقاف صفارة الإنذار",
+      "description": "إيقاف صفارة إنذار."
+    },
+    "sirens_on": {
+      "name": "تشغيل صفارات الإنذار",
+      "description": "تشغيل جميع صفارات الإنذار بمستوى صوت ومدة محددين.",
+      "fields": {
+        "volume": {
+          "name": "مستوى الصوت",
+          "description": "مدى ارتفاع الصوت."
+        },
+        "duration": {
+          "name": "المدة",
+          "description": "مدة إطلاق الصوت."
+        }
+      }
+    },
+    "sirens_off": {
+      "name": "إيقاف صفارات الإنذار",
+      "description": "إيقاف جميع صفارات الإنذار."
+    },
+    "inject_response": {
+      "name": "حقن حزمة وهمية",
+      "description": "للاختبار، حقن حزمة وهمية في تدفق الأحداث.",
+      "fields": {
+        "filename": {
+          "name": "اسم الملف",
+          "description": "اسم الملف الذي يحتوي على الحزمة."
+        }
+      }
+    }
+  },
+  "issues": {
+    "restricted_access": {
+      "title": "صلاحيات وصول مقيّدة على {device_name}",
+      "description": "الجهاز {device_name} مشارَك من حساب Arlo آخر دون تفعيل 'Allow Access Rights' (userRole: {user_role}).\\n\\nقد تكون ميزات التحكم والقدرات والبث المباشر مفقودة أو لا تعمل.\\n\\nلحل ذلك، افتح تطبيق Arlo على الحساب الرئيسي، وانتقل إلى **Settings → Access Control / Grant Access**، واختر هذا الحساب، وفعّل **Allow Access Rights** لهذا الجهاز."
+    }
+  }
+}
