@@ -18,7 +18,9 @@ from .const import (
     CONF_DEVICE_FIRST_NAMING,
     CONF_ADD_AARLO_PREFIX,
     CONF_HIDE_BASE_STATION_ALARMS,
+    CONF_EVENT_CAPTIONS,
     DEFAULT_HIDE_BASE_STATION_ALARMS,
+    DEFAULT_EVENT_CAPTIONS,
     CONF_TFA_HOST,
     CONF_TFA_PASSWORD,
     CONF_TFA_SOURCE,
@@ -500,6 +502,8 @@ class ArloOptionsFlowHandler(config_entries.OptionsFlow):
                              default=options.get("sensor_humidity", True)): bool,
                 vol.Required("sensor_air_quality",
                              default=options.get("sensor_air_quality", True)): bool,
+                vol.Required(CONF_EVENT_CAPTIONS,
+                             default=options.get(CONF_EVENT_CAPTIONS, DEFAULT_EVENT_CAPTIONS)): bool,
             }),
         )
 

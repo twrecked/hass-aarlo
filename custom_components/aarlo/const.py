@@ -6,6 +6,7 @@ COMPONENT_DOMAIN = "aarlo"
 COMPONENT_DATA = "aarlo-data"
 COMPONENT_SERVICES = "aarlo-services"
 COMPONENT_CONFIG = "aarlo-config"
+COMPONENT_CAPTIONS = "aarlo-captions"
 COMPONENT_ATTRIBUTION = "Data provided by my.arlo.com"
 COMPONENT_BRAND = "Arlo"
 
@@ -64,6 +65,7 @@ CONF_MQTT_HOST = "mqtt_host"
 CONF_MQTT_HOSTNAME_CHECK = "mqtt_hostname_check"
 CONF_MQTT_TRANSPORT = "mqtt_transport"
 CONF_WEBRTC = "webrtc"
+CONF_EVENT_CAPTIONS = "event_captions"
 
 # Deprecated
 CONF_HIDE_DEPRECATED_SERVICES = "hide_deprecated_services"
@@ -116,10 +118,22 @@ DEFAULT_CIPHER_LIST = ""
 DEFAULT_MQTT_HOSTNAME_CHECK = True
 DEFAULT_MQTT_TRANSPORT = "tcp"
 DEFAULT_WEBRTC = True
+DEFAULT_EVENT_CAPTIONS = False
 
 # All attributes
 ATTR_BATTERY_TECH = "battery_tech"
 ATTR_CHARGER_TYPE = "charger_type"
+ATTR_CAPTURED_AT = "captured_at"
+ATTR_RECOGNIZED_PEOPLE = "recognized_people"
+ATTR_RECOGNIZED_VEHICLES = "recognized_vehicles"
+ATTR_CAPTION = "caption"
+ATTR_PEOPLE = "people"
+ATTR_VEHICLES = "vehicles"
+ATTR_UPDATE = "update"
+
+# Event captions
+EVENT_CAPTION_UPDATED = "aarlo_caption_updated"
+SIGNAL_CAPTION_UPDATED = "aarlo_caption_updated_{}"  # {} is the camera's device id
 
 # Alarm Specifics
 STATE_ALARM_ARLO_DISARMED = "disarmed"

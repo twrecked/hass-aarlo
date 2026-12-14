@@ -107,7 +107,8 @@
           "sensor_signal_strength": "قوة إشارة WiFi",
           "sensor_temperature": "درجة حرارة الغرفة",
           "sensor_humidity": "رطوبة الغرفة",
-          "sensor_air_quality": "جودة الهواء"
+          "sensor_air_quality": "جودة الهواء",
+          "event_captions": "وصف الأحداث"
         }
       },
       "switch": {

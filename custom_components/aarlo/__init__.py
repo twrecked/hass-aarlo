@@ -50,6 +50,7 @@ from pyaarlo.constant import (
 from .const import *
 from .utils import get_entity_from_domain
 from .cfg import BlendedCfg, PyaarloCfg
+from .captions import ArloCaptions
 
 
 __version__ = "0.9.0-beta.12"
@@ -269,6 +270,10 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         str(Platform.SWITCH): cfg.switch_config,
     }
     _LOGGER.debug(f"update hass data {hass.data[COMPONENT_CONFIG]}")
+
+    # Look up Arlo's caption for each recording, if the option is on.
+    hass.data[COMPONENT_CAPTIONS] = ArloCaptions(hass, entry, arlo)
+    hass.data[COMPONENT_CAPTIONS].enable(entry.options.get(CONF_EVENT_CAPTIONS, DEFAULT_EVENT_CAPTIONS))
     
     # Create a pseudo device. We use this for device less entities.
     aarlo_device = {
@@ -393,9 +398,14 @@ async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     _LOGGER.debug(f"unloading it {entry.title}")
     unload_ok = await hass.config_entries.async_unload_platforms(entry, ARLO_PLATFORMS)
     if unload_ok:
+        # Home Assistant cancels the running caption lookups with the entry.
+        captions = hass.data.get(COMPONENT_CAPTIONS)
+        if captions is not None:
+            captions.enable(False)
         arlo = hass.data.get(COMPONENT_DATA)
         if arlo is not None:
             await arlo.stop(logout=True)
+        hass.data.pop(COMPONENT_CAPTIONS, None)
         hass.data.pop(COMPONENT_DATA, None)
         hass.data.pop(COMPONENT_SERVICES, None)
         hass.data.pop(COMPONENT_CONFIG, None)
@@ -474,6 +484,9 @@ async def update_listener(hass: HomeAssistant, entry: ConfigEntry):
         str(Platform.SENSOR): cfg.sensor_config,
         str(Platform.SWITCH): cfg.switch_config,
     }
+    captions = hass.data.get(COMPONENT_CAPTIONS)
+    if captions is not None:
+        captions.enable(entry.options.get(CONF_EVENT_CAPTIONS, DEFAULT_EVENT_CAPTIONS))
     # XXX remove orphaned entries
     await hass.config_entries.async_forward_entry_setups(entry, ARLO_PLATFORMS)
 
