@@ -32,6 +32,13 @@ def camera():
     return camera
 
 
+def test_camera_reports_interface_only_when_available(camera):
+    camera._camera.interface_version = "i002"
+    assert camera.extra_state_attributes["interface_version"] == "i002"
+    camera._camera.interface_version = None
+    assert "interface_version" not in camera.extra_state_attributes
+
+
 async def subscribe(camera):
     await camera.async_added_to_hass()
     return {args[0]: args[1] for args, _ in camera._camera.add_attr_callback.call_args_list}
