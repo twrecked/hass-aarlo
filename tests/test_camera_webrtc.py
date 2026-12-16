@@ -207,7 +207,8 @@ async def test_setup_entry_creates_sip_cam_for_capable():
     def async_add_entities(entities):
         added_entities.extend(entities)
 
-    await async_setup_entry(hass, MagicMock(), async_add_entities)
+    with patch("homeassistant.helpers.entity_platform.async_get_current_platform"):
+        await async_setup_entry(hass, MagicMock(), async_add_entities)
 
     assert len(added_entities) == 2
     assert isinstance(added_entities[0], ArloSipCam)
@@ -238,7 +239,8 @@ async def test_setup_entry_disabled_by_config():
     def async_add_entities(entities):
         added_entities.extend(entities)
 
-    await async_setup_entry(hass, MagicMock(), async_add_entities)
+    with patch("homeassistant.helpers.entity_platform.async_get_current_platform"):
+        await async_setup_entry(hass, MagicMock(), async_add_entities)
 
     assert len(added_entities) == 1
     # When webrtc is False, even SIP-capable cameras must be created as standard ArloCam

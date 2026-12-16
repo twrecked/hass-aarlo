@@ -1,3 +1,10 @@
+0.9.0-beta.12
+  - Add directional buttons and a return-home button for motorized cameras. Use
+    `aarlo.camera_ptz` to move one step on either or both supported axes (#1209).
+  - Pin `pyaarlo==0.9.0b10` from PyPI. This fixes armed/disarmed mapping for V3
+    custom modes with empty names (#1210) and reduces repeated offline base
+    station warnings (pyaarlo#246).
+
 0.9.0-beta.11
   - Pin `pyaarlo==0.9.0b9` from PyPI to restore the moisture binary sensor and
     wet/dry updates for the Arlo All-in-One Sensor (MS1001) (pyaarlo#243).

@@ -38,6 +38,7 @@ _Aarlo_ provides, amongst other things:
 - [Adding and Configuring the Integration](#adding-and-configuring-the-integration)
   - [Two-Factor Authentication (2FA)](#two-factor-authentication-2fa)
   - [Options & Configuration Flow](#options--configuration-flow)
+  - [Pan and tilt](#pan-and-tilt)
 - [Event Stream Backends (MQTT vs. SSE)](#event-stream-backends-mqtt-vs-sse)
 - [Cloudflare & Network Resiliency](#cloudflare--network-resiliency)
 - [Diagnostics & Bug Reports](#diagnostics--bug-reports)
@@ -177,6 +178,20 @@ From the Integration page, click **Configure** on Aarlo to customize integration
 - **Switches Screen:** Add switches to trip sirens, request snapshots, or silence doorbell chimes.
 
 ---
+
+## Pan and tilt
+
+Cameras advertising motorized pan or tilt get buttons for each supported direction and a return-home button. The `aarlo.camera_ptz` action accepts `pan` (`left` or `right`), `tilt` (`up` or `down`), or both. The step defaults to `0.05`. Use `home: true` alone to return home.
+
+```yaml
+action: aarlo.camera_ptz
+target:
+  entity_id: camera.aarlo_garden
+data:
+  pan: right
+  tilt: up
+  distance: 0.05
+```
 
 # Event Stream Backends (MQTT vs. SSE)
 
