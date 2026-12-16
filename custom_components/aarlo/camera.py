@@ -584,6 +584,7 @@ class ArloCam(Camera):
                 (ATTR_LAST_VIDEO, self.last_video_url),
                 (ATTR_TIME_ZONE, self._camera.timezone),
                 (ATTR_STATE, self._camera.state),
+                ("interface_version", self._camera.interface_version),
             )
             if value is not None
         }

@@ -1,3 +1,7 @@
+Unreleased
+  - Cameras: Expose Arlo's reported `interface_version` in camera state attributes
+    to help identify the capability document used by the device.
+
 0.9.0-beta.12
   - Add directional buttons and a return-home button for motorized cameras. Use
     `aarlo.camera_ptz` to move one step on either or both supported axes (#1209).

@@ -181,6 +181,8 @@ From the Integration page, click **Configure** on Aarlo to customize integration
 
 ## Pan and tilt
 
+In **Developer Tools → States**, select the camera to check `device_model`, `interface_version`, `has_pan` and `has_tilt`. Different interfaces for the same model can advertise different capabilities.
+
 Cameras advertising motorized pan or tilt get buttons for each supported direction and a return-home button. The `aarlo.camera_ptz` action accepts `pan` (`left` or `right`), `tilt` (`up` or `down`), or both. The step defaults to `0.05`. Use `home: true` alone to return home.
 
 ```yaml
