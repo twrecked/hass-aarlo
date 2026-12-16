@@ -176,6 +176,7 @@ RESTART_SCHEMA = vol.Schema({
 ARLO_PLATFORMS = [
     Platform.ALARM_CONTROL_PANEL,
     Platform.BINARY_SENSOR,
+    Platform.BUTTON,
     Platform.CAMERA,
     Platform.LIGHT,
     Platform.MEDIA_PLAYER,

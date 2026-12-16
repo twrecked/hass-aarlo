@@ -1,5 +1,36 @@
 # Describes the format for available virtual services
 
+camera_ptz:
+  name: Pan or tilt camera
+  description: Move one step on either or both axes, or return home without a direction.
+  target:
+    entity:
+      integration: aarlo
+      domain: camera
+  fields:
+    pan:
+      name: Pan
+      selector:
+        select:
+          options: [left, right]
+    tilt:
+      name: Tilt
+      selector:
+        select:
+          options: [up, down]
+    distance:
+      name: Step distance
+      default: 0.05
+      selector:
+        number:
+          min: 0.01
+          max: 1
+          step: 0.01
+    home:
+      name: Return home
+      selector:
+        boolean:
+
 camera_request_snapshot:
   name: Request a Snapshot
   description: Request a camera takes a snapshot
@@ -168,4 +199,3 @@ inject_response:
     filename:
       description: File in /config containing json packet.
       example: cry-off.json
-
