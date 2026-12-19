@@ -174,7 +174,7 @@ From the Integration page, click **Configure** on Aarlo to customize integration
   - *Automatic Import:* If you have existing settings in `/config/aarlo.yaml`, they are automatically imported into this screen on startup.
 - **Alarm Setting Screen:** Customize home/away/night mode names, disarm codes, and siren trigger duration.
 - **Binary Sensors Screen:** Enable or disable motion, sound, doorbell press, cry, contact, light, and leak sensors.
-- **Sensors Screen:** Enable battery level, signal strength, capture history, and environmental sensors.
+- **Sensors Screen:** Enable battery level, signal strength, capture history, and environmental sensors. Turn on [event captions](docs/README-advanced.md#event-captions) to get Arlo's caption, and the people and vehicles it recognized, for each recording.
 - **Switches Screen:** Add switches to trip sirens, request snapshots, or silence doorbell chimes.
 
 ---
