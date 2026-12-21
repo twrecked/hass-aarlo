@@ -36,12 +36,21 @@ from pyaarlo.constant import (
     CAPTURED_TODAY_KEY,
     HUMIDITY_KEY,
     LAST_CAPTURE_KEY,
+    LAST_VIDEO_CAPTION_KEY,
+    LAST_VIDEO_CREATED_KEY,
+    LAST_VIDEO_PEOPLE_KEY,
+    LAST_VIDEO_VEHICLES_KEY,
     SIGNAL_STR_KEY,
     TEMPERATURE_KEY,
     TOTAL_CAMERAS_KEY,
 )
+from pyaarlo.feed import captured_at
 
 from .const import (
+    ATTR_CAPTION,
+    ATTR_CAPTURED_AT,
+    ATTR_RECOGNIZED_PEOPLE,
+    ATTR_RECOGNIZED_VEHICLES,
     COMPONENT_ATTRIBUTION,
     COMPONENT_BRAND,
     COMPONENT_CONFIG,
@@ -172,6 +181,7 @@ class ArloSensor(SensorEntity):
     def __init__(self, arlo, device, aarlo_config, sensor_type, sensor_value):
         """Initialize an Arlo sensor."""
 
+        self._arlo = arlo
         self._sensor_type = sensor_type
         self._main_attr = sensor_value["key"]
 
@@ -217,6 +227,14 @@ class ArloSensor(SensorEntity):
             self._attr_native_value = self._device.attribute(self._main_attr)
             self._device.add_attr_callback(self._main_attr, update_state)
 
+        if self._sensor_type == "last_capture":
+            def update_caption(_device, attr, value):
+                self.schedule_update_ha_state()
+
+            self._device.add_attr_callback(LAST_VIDEO_CAPTION_KEY, update_caption)
+            self._device.add_attr_callback(LAST_VIDEO_PEOPLE_KEY, update_caption)
+            self._device.add_attr_callback(LAST_VIDEO_VEHICLES_KEY, update_caption)
+
     @property
     def extra_state_attributes(self):
         """Return the device state attributes."""
@@ -239,5 +257,20 @@ class ArloSensor(SensorEntity):
                 attrs["object_region"] = self._device.last_video_object_region
             else:
                 attrs["object_type"] = None
+
+            created = self._device.attribute(LAST_VIDEO_CREATED_KEY)
+            when = captured_at(created)
+            if when is not None:
+                attrs[ATTR_CAPTURED_AT] = when
+
+            captions_enabled = (
+                getattr(getattr(self._arlo, "feed", None), "is_captions_enabled", True)
+                if self._arlo is not None
+                else True
+            )
+            if captions_enabled and hasattr(self._device, "last_video_caption"):
+                attrs[ATTR_CAPTION] = self._device.last_video_caption
+                attrs[ATTR_RECOGNIZED_PEOPLE] = self._device.last_video_people or None
+                attrs[ATTR_RECOGNIZED_VEHICLES] = self._device.last_video_vehicles or None
 
         return attrs

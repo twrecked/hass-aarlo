@@ -9,6 +9,7 @@ import asyncio
 import json
 import logging
 import pprint
+from typing import Any
 import voluptuous as vol
 
 from homeassistant.components import persistent_notification
@@ -39,6 +40,7 @@ from homeassistant.helpers.typing import ConfigType
 import homeassistant.helpers.device_registry as dr
 
 from pyaarlo.constant import (
+    CAPTION_UPDATE_KEY,
     DEFAULT_AUTH_HOST,
     DEFAULT_HOST,
     DEVICE_ID_KEY,
@@ -286,6 +288,36 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     # Create the entities.
     await hass.config_entries.async_forward_entry_setups(entry, ARLO_PLATFORMS)
 
+    # Enable event captions and listen for caption updates
+    event_captions = entry.options.get(CONF_EVENT_CAPTIONS, DEFAULT_EVENT_CAPTIONS)
+    if hasattr(arlo, "feed"):
+        arlo.feed.enable_captions(event_captions)
+
+    from homeassistant.components.camera import DOMAIN as CAMERA_DOMAIN
+    from homeassistant.const import ATTR_DEVICE_ID, ATTR_ENTITY_ID
+    from homeassistant.helpers import entity_registry as er
+    from .utils import get_entity_identifiers
+
+    def _on_caption_update(cam: Any, attr: str, data: Any) -> None:
+        unique_id, _ = get_entity_identifiers(
+            hass.data[COMPONENT_CONFIG][COMPONENT_DOMAIN], cam
+        )
+        entity_id = er.async_get(hass).async_get_entity_id(
+            CAMERA_DOMAIN, COMPONENT_DOMAIN, unique_id
+        )
+        hass.bus.async_fire(EVENT_CAPTION_UPDATED, {
+            ATTR_ENTITY_ID: entity_id,
+            ATTR_DEVICE_ID: cam.device_id,
+            ATTR_CAPTION: data.get("caption"),
+            ATTR_PEOPLE: data.get("people", []),
+            ATTR_VEHICLES: data.get("vehicles", []),
+            ATTR_CAPTURED_AT: data.get("captured_at"),
+            ATTR_UPDATE: data.get("update", False),
+        })
+
+    for cam in arlo.cameras:
+        cam.add_attr_callback(CAPTION_UPDATE_KEY, _on_caption_update)
+
     # Check for shared devices with restricted permissions (repairs issue & warning)
     from homeassistant.helpers.issue_registry import (
         IssueSeverity,
@@ -395,6 +427,8 @@ async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     if unload_ok:
         arlo = hass.data.get(COMPONENT_DATA)
         if arlo is not None:
+            if hasattr(arlo, "feed"):
+                arlo.feed.enable_captions(False)
             await arlo.stop(logout=True)
         hass.data.pop(COMPONENT_DATA, None)
         hass.data.pop(COMPONENT_SERVICES, None)
@@ -474,6 +508,10 @@ async def update_listener(hass: HomeAssistant, entry: ConfigEntry):
         str(Platform.SENSOR): cfg.sensor_config,
         str(Platform.SWITCH): cfg.switch_config,
     }
+    event_captions = entry.options.get(CONF_EVENT_CAPTIONS, DEFAULT_EVENT_CAPTIONS)
+    arlo = hass.data.get(COMPONENT_DATA)
+    if arlo is not None and hasattr(arlo, "feed"):
+        arlo.feed.enable_captions(event_captions)
     # XXX remove orphaned entries
     await hass.config_entries.async_forward_entry_setups(entry, ARLO_PLATFORMS)
 

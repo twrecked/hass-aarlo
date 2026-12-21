@@ -595,6 +595,9 @@ class ArloCam(Camera):
             "has_siren": self._camera.has_capability(SIREN_STATE_KEY),
             "has_pan": self._camera.has_capability("pan"),
             "has_tilt": self._camera.has_capability("tilt"),
+            "has_ai_captions": getattr(self._camera, "has_ai_captions", False),
+            "has_vehicle_recognition": getattr(self._camera, "has_vehicle_recognition", False),
+            "has_face_recognition": getattr(self._camera, "has_face_recognition", False),
             "device_brand": COMPONENT_BRAND,
             "device_id": self._camera.device_id,
             "device_model": self._camera.model_id,
@@ -1097,24 +1100,35 @@ async def websocket_library(hass, connection, msg):
         camera = get_entity_from_domain(hass, CAMERA_DOMAIN, msg["entity_id"])
         videos = []
         _LOGGER.debug("library+" + str(msg["at_most"]))
-        for v in camera.last_n_videos(msg["at_most"]):
-            videos.append(
-                {
-                    "created_at": v.created_at,
-                    "created_at_pretty": v.created_at_pretty(
-                        camera.last_capture_date_format
-                    ),
-                    "duration": v.media_duration_seconds,
-                    "url": v.video_url,
-                    "url_type": v.content_type,
-                    "thumbnail": v.thumbnail_url,
-                    "thumbnail_type": "image/jpeg",
-                    "object": v.object_type,
-                    "object_region": v.object_region,
-                    "trigger": v.object_type,
-                    "trigger_region": v.object_region,
-                }
-            )
+        last_videos = camera.last_n_videos(msg["at_most"])
+        arlo = hass.data.get(COMPONENT_DATA)
+        captions_on = bool(arlo and hasattr(arlo, "feed") and arlo.feed.is_captions_enabled)
+        if captions_on:
+            needs_enrichment = [v for v in last_videos if getattr(v, "caption", None) is None]
+            if needs_enrichment:
+                await arlo.feed.enrich_videos(needs_enrichment)
+
+        for v in last_videos:
+            v_dict = {
+                "created_at": v.created_at,
+                "created_at_pretty": v.created_at_pretty(
+                    camera.last_capture_date_format
+                ),
+                "duration": v.media_duration_seconds,
+                "url": v.video_url,
+                "url_type": v.content_type,
+                "thumbnail": v.thumbnail_url,
+                "thumbnail_type": "image/jpeg",
+                "object": v.object_type,
+                "object_region": v.object_region,
+                "trigger": v.object_type,
+                "trigger_region": v.object_region,
+            }
+            if captions_on:
+                v_dict["caption"] = getattr(v, "caption", None)
+                v_dict["people"] = getattr(v, "recognized_people", [])
+                v_dict["vehicles"] = getattr(v, "recognized_vehicles", [])
+            videos.append(v_dict)
         connection.send_message(
             websocket_api.result_message(
                 msg["id"],

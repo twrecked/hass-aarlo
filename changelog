@@ -1,4 +1,8 @@
 Unreleased
+  - Event Captions: Add event captions and recognition support for recordings.
+    Expose caption, recognized people, and recognized vehicles on the last-capture
+    sensor, and fire `aarlo_caption_updated` events when Arlo generates captions
+    or identifies recognized people and vehicles (#1215).
   - Cameras: Expose Arlo's reported `interface_version` in camera state attributes
     to help identify the capability document used by the device.
 
