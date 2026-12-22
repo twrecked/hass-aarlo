@@ -251,6 +251,23 @@ async def test_reconfigure_step_updates_credentials_and_aborts():
 
 
 @pytest.mark.asyncio
+async def test_rate_limit_hands_retry_to_home_assistant():
+    from custom_components.aarlo import async_login
+    from homeassistant.exceptions import ConfigEntryNotReady
+
+    client = MagicMock(is_connected=False, retry_after=300, stop=AsyncMock())
+    with (
+        patch("pyaarlo.PyArlo.create", AsyncMock(return_value=client)) as create,
+        patch("asyncio.sleep", AsyncMock()) as sleep,
+        pytest.raises(ConfigEntryNotReady, match="300s"),
+    ):
+        await async_login(MagicMock(), {"username": "user@example.com", "password": "test"})
+    create.assert_awaited_once()
+    client.stop.assert_awaited_once()
+    sleep.assert_not_awaited()
+
+
+@pytest.mark.asyncio
 async def test_async_login_bad_credentials_raises_auth_failed():
     from custom_components.aarlo import async_login
     from homeassistant.exceptions import ConfigEntryAuthFailed

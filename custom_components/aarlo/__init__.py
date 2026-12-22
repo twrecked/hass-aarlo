@@ -30,7 +30,7 @@ from homeassistant.core import (
     HomeAssistant,
     callback
 )
-from homeassistant.exceptions import ConfigEntryAuthFailed, HomeAssistantError
+from homeassistant.exceptions import ConfigEntryAuthFailed, ConfigEntryNotReady, HomeAssistantError
 from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers.issue_registry import (
     async_create_issue,
@@ -54,7 +54,7 @@ from .utils import get_entity_from_domain
 from .cfg import BlendedCfg, PyaarloCfg
 
 
-__version__ = "0.9.0-beta.12"
+__version__ = "0.9.0-beta.13"
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -547,7 +547,10 @@ async def async_login(hass: HomeAssistant, conf: dict):
                 return arlo
 
             last_err = str(arlo.last_error or "")
+            retry_after = arlo.retry_after
             await arlo.stop()
+            if isinstance(retry_after, int) and retry_after > 0:
+                raise ConfigEntryNotReady(f"Arlo login rate limited for {retry_after}s")
 
             # Fail fast if credentials were explicitly rejected by Arlo
             if any(err in last_err for err in ("Password not correct", "9015", "login failed: 401")):
@@ -577,7 +580,7 @@ async def async_login(hass: HomeAssistant, conf: dict):
                 arlo.last_error,
             )
 
-        except ConfigEntryAuthFailed:
+        except (ConfigEntryAuthFailed, ConfigEntryNotReady):
             raise
         except Exception as ex:
             if attempt == 1:
