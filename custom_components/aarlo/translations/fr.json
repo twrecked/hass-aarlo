@@ -70,7 +70,8 @@
           "sensor_signal_strength": "Force du signal WiFi",
           "sensor_temperature": "Température de la pièce",
           "sensor_humidity": "Humidité de la pièce",
-          "sensor_air_quality": "Qualité de l'air"
+          "sensor_air_quality": "Qualité de l'air",
+          "event_captions": "Légendes des événements"
         }
       },
       "switch": {

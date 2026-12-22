@@ -107,7 +107,8 @@
           "sensor_signal_strength": "WiFi signal strength",
           "sensor_temperature": "Room temperature",
           "sensor_humidity": "Room humidity",
-          "sensor_air_quality": "Air quality"
+          "sensor_air_quality": "Air quality",
+          "event_captions": "Event captions"
         }
       },
       "switch": {
