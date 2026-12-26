@@ -1,0 +1,235 @@
+{
+  "config": {
+    "abort": {
+      "single_instance_allowed": "Solo se permite una instancia de Aarlo.",
+      "reauth_successful": "La reautenticación se ha realizado correctamente.",
+      "reauth_failed": "La reautenticación ha fallado.",
+      "reconfigure_successful": "La reconfiguración se ha realizado correctamente",
+      "reconfigure_failed": "La reconfiguración ha fallado."
+    },
+    "error": {
+      "missing_imap_fields": "Rellena todos los campos de TFA para IMAP.",
+      "missing_restapi_fields": "Rellena todos los campos de TFA para RESTAPI.",
+      "invalid_auth": "Nombre de usuario o contraseña no válidos."
+    },
+    "step": {
+      "user": {
+        "title": "Datos de inicio de sesión de Arlo",
+        "description": "Introduce los datos de tu cuenta de Arlo en Home Assistant.\nSi es necesario, introduce los datos de tu autenticación de doble factor.\nPara ajustar la configuración con más detalle, consulta '/config/aarlo.yaml'.",
+        "data": {
+          "username": "Nombre de usuario",
+          "password": "Contraseña",
+          "tfa_type": "Mecanismo de doble factor",
+          "tfa_host": "Host de TFA",
+          "tfa_username": "Nombre de usuario de TFA",
+          "tfa_password": "Contraseña de TFA",
+          "add_aarlo_prefix": "Usar el prefijo `aarlo_` para las entidades",
+          "name": "Nombre de la integración (opcional; por defecto, 'Aarlo for username')",
+          "device_first_naming": "Usar nombres que empiecen por el dispositivo"
+        }
+      },
+      "reauth_confirm": {
+        "title": "Volver a autenticar",
+        "description": "Introduce tu contraseña actualizada para {username}.",
+        "data": {
+          "password": "Contraseña",
+          "tfa_password": "Contraseña de TFA"
+        }
+      },
+      "reconfigure": {
+        "title": "Reconfigurar los datos de inicio de sesión de Arlo",
+        "description": "Actualiza las credenciales de tu cuenta de Arlo o los datos de la autenticación de doble factor.",
+        "data": {
+          "username": "Nombre de usuario",
+          "password": "Contraseña",
+          "tfa_type": "Mecanismo de doble factor",
+          "tfa_host": "Host de TFA",
+          "tfa_username": "Usuario de TFA",
+          "tfa_password": "Contraseña de TFA",
+          "add_aarlo_prefix": "Usar el prefijo `aarlo_` para las entidades"
+        }
+      }
+    }
+  },
+  "options": {
+    "step": {
+      "general": {
+        "title": "Ajustes de backend y multimedia",
+        "description": "Configura el protocolo del flujo de eventos, el cliente HTTP y el almacenamiento de grabaciones locales.\nDeja el directorio multimedia en blanco para transmitir bajo demanda.",
+        "data": {
+          "backend": "Backend del flujo de eventos",
+          "http_backend": "Backend del cliente HTTP",
+          "save_media_to": "Plantilla de la ruta para guardar archivos multimedia",
+          "media_retention_days": "Período de conservación de los archivos multimedia en días (0 para conservarlos indefinidamente)",
+          "hide_base_station_alarms": "Ocultar las alarmas de la estación base cuando haya una ubicación"
+        }
+      },
+      "alarm_control_panel": {
+        "title": "Ajustes de la alarma",
+        "description": "Define los nombres de los modos y otros requisitos de la alarma.",
+        "data": {
+          "alarm_control_panel_code": "Código de armado/desarmado de la alarma",
+          "alarm_control_panel_disarmed_mode_name": "Nombre del modo desarmado",
+          "alarm_control_panel_home_mode_name": "Nombre del modo en casa",
+          "alarm_control_panel_away_mode_name": "Nombre del modo fuera de casa",
+          "alarm_control_panel_night_mode_name": "Nombre del modo noche",
+          "alarm_control_panel_command_template": "Plantilla de comando",
+          "alarm_control_panel_trigger_time": "Tiempo de activación",
+          "alarm_control_panel_alarm_volume": "Volumen de la alarma",
+          "alarm_control_panel_code_arm_required": "Código de armado obligatorio",
+          "alarm_control_panel_code_disarm_required": "Código de desarmado obligatorio"
+        }
+      },
+      "binary_sensor": {
+        "title": "Sensores binarios",
+        "description": "¿Qué sensores binarios quieres activar?\n\nNOTA: no todos los sensores estarán disponibles en todos los dispositivos.",
+        "data": {
+          "binary_sensor_sound": "Detección de sonido",
+          "binary_sensor_motion": "Detección de movimiento",
+          "sensor_recent_activity": "Actividad reciente detectada",
+          "binary_sensor_ding": "Pulsaciones del timbre",
+          "binary_sensor_cry": "Detección de llanto",
+          "binary_sensor_connectivity": "Conectividad del dispositivo",
+          "binary_sensor_contact": "Sensores de apertura/cierre",
+          "binary_sensor_light": "Sensores de luminosidad",
+          "binary_sensor_tamper": "Detección de manipulación",
+          "binary_sensor_leak": "Detección de fugas"
+        }
+      },
+      "sensor": {
+        "title": "Sensores",
+        "description": "¿Qué sensores quieres activar?\nNOTA: no todos los sensores estarán disponibles en todos los dispositivos.",
+        "data": {
+          "sensor_last_capture": "Hora de la última captura",
+          "sensor_total_cameras": "Número total de cámaras detectadas",
+          "sensor_captured_today": "Número de vídeos/instantáneas capturados hoy",
+          "sensor_battery_level": "Nivel de batería del dispositivo",
+          "sensor_signal_strength": "Intensidad de la señal WiFi",
+          "sensor_temperature": "Temperatura de la habitación",
+          "sensor_humidity": "Humedad de la habitación",
+          "sensor_air_quality": "Calidad del aire",
+          "event_captions": "Descripciones de eventos"
+        }
+      },
+      "switch": {
+        "title": "Interruptores",
+        "description": "¿Qué interruptores quieres activar?\nNOTA: no todos los interruptores estarán disponibles en todos los dispositivos.",
+        "data": {
+          "switch_snapshot": "Interruptores para solicitar a las cámaras que hagan una instantánea",
+          "switch_snapshot_timeout": "Tiempo de espera de la instantánea de la cámara",
+          "switch_doorbell_silence": "Interruptores para silenciar los timbres"
+        }
+      }
+    }
+  },
+  "services": {
+    "camera_request_snapshot": {
+      "name": "Solicitar instantánea de la cámara",
+      "description": "Pide a una cámara que haga una instantánea."
+    },
+    "camera_request_snapshot_to_file": {
+      "name": "Solicitar una instantánea de la cámara y guardarla en un archivo",
+      "description": "Pide a una cámara que haga una instantánea y la guarde en un archivo.",
+      "fields": {
+        "filename": {
+          "name": "Nombre del archivo",
+          "description": "Nombre del archivo en el que guardar la instantánea."
+        }
+      }
+    },
+    "camera_request_video_to_file": {
+      "name": "Solicitar un vídeo de la cámara y guardarlo en un archivo",
+      "description": "Pide a una cámara que grabe un vídeo y lo guarde en un archivo.",
+      "fields": {
+        "filename": {
+          "name": "Nombre del archivo",
+          "description": "Nombre del archivo en el que guardar el vídeo."
+        }
+      }
+    },
+    "camera_stop_activity": {
+      "name": "Detener la actividad de la cámara",
+      "description": "Pide a una cámara que deje de hacer lo que esté haciendo."
+    },
+    "camera_start_recording": {
+      "name": "Iniciar grabación de la cámara",
+      "description": "Pide a una cámara que empiece a grabar en la biblioteca.",
+      "fields": {
+        "duration": {
+          "name": "Duración",
+          "description": "Tiempo durante el que debe grabar la cámara."
+        }
+      }
+    },
+    "camera_stop_recording": {
+      "name": "Detener grabación de la cámara",
+      "description": "Pide a una cámara que deje de grabar."
+    },
+    "restart_device": {
+      "name": "Intentar reiniciar un dispositivo",
+      "description": "Pide a un dispositivo que se reinicie (requiere permisos de administrador)."
+    },
+    "alarm_set_mode": {
+      "name": "Establecer modo de alarma",
+      "description": "Cambia el modo de la estación base.",
+      "fields": {
+        "mode": {
+          "name": "Modo",
+          "description": "Modo al que cambiar."
+        }
+      }
+    },
+    "siren_on": {
+      "name": "Activar sirena",
+      "description": "Enciende una sirena con un volumen y una duración determinados.",
+      "fields": {
+        "volume": {
+          "name": "Volumen",
+          "description": "Volumen al que debe sonar la sirena."
+        },
+        "duration": {
+          "name": "Duración",
+          "description": "Tiempo durante el que debe sonar la sirena."
+        }
+      }
+    },
+    "siren_off": {
+      "name": "Apagar sirena",
+      "description": "Apaga una sirena."
+    },
+    "sirens_on": {
+      "name": "Activar sirenas",
+      "description": "Enciende todas las sirenas con un volumen y una duración determinados.",
+      "fields": {
+        "volume": {
+          "name": "Volumen",
+          "description": "Volumen al que deben sonar las sirenas."
+        },
+        "duration": {
+          "name": "Duración",
+          "description": "Tiempo durante el que deben sonar las sirenas."
+        }
+      }
+    },
+    "sirens_off": {
+      "name": "Apagar sirenas",
+      "description": "Apaga todas las sirenas."
+    },
+    "inject_response": {
+      "name": "Inyectar un paquete falso",
+      "description": "Para pruebas, inyecta un paquete falso en el flujo de eventos.",
+      "fields": {
+        "filename": {
+          "name": "Nombre del archivo",
+          "description": "Nombre del archivo que contiene el paquete."
+        }
+      }
+    }
+  },
+  "issues": {
+    "restricted_access": {
+      "title": "Derechos de acceso restringidos en {device_name}",
+      "description": "{device_name} se comparte desde otra cuenta de Arlo sin la opción 'Permitir derechos de acceso' activada (userRole: {user_role}).\\n\\nPuede que falten funciones de control, capacidades y transmisiones en directo, o que no funcionen.\\n\\nPara solucionarlo, abre la aplicación de Arlo con la cuenta principal, ve a **Ajustes → Control de acceso / Conceder acceso**, selecciona esta cuenta y activa **Permitir derechos de acceso** para este dispositivo."
+    }
+  }
+}
