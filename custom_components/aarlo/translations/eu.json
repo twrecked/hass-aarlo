@@ -1,0 +1,235 @@
+{
+  "config": {
+    "abort": {
+      "single_instance_allowed": "Aarloren instantzia bakarra onartzen da.",
+      "reauth_successful": "Berrautentifikazioa behar bezala egin da.",
+      "reauth_failed": "Berrautentifikazioak huts egin du.",
+      "reconfigure_successful": "Birkonfigurazioa behar bezala egin da",
+      "reconfigure_failed": "Birkonfigurazioak huts egin du."
+    },
+    "error": {
+      "missing_imap_fields": "Bete IMAPerako TFA eremu guztiak.",
+      "missing_restapi_fields": "Bete RESTAPIrako TFA eremu guztiak.",
+      "invalid_auth": "Erabiltzaile-izen edo pasahitz baliogabea."
+    },
+    "step": {
+      "user": {
+        "title": "Arloko saioa hasteko datuak",
+        "description": "Sartu zure Home Assistant-eko Arlo kontuaren datuak.\nBehar izanez gero, sartu bi faktoreko autentifikazioaren datuak.\nEzarpenak zehatzago doitzeko, begiratu '/config/aarlo.yaml'.",
+        "data": {
+          "username": "Erabiltzaile-izena",
+          "password": "Pasahitza",
+          "tfa_type": "Bi faktoreko mekanismoa",
+          "tfa_host": "TFA ostalaria",
+          "tfa_username": "TFA erabiltzaile-izena",
+          "tfa_password": "TFA pasahitza",
+          "add_aarlo_prefix": "Erabili `aarlo_` aurrizkia entitateentzat",
+          "name": "Integrazioaren izena (aukerakoa, lehenespenez 'Aarlo for username')",
+          "device_first_naming": "Erabili gailua lehenengo jartzen duten izenak"
+        }
+      },
+      "reauth_confirm": {
+        "title": "Autentifikatu berriro",
+        "description": "Sartu {username} erabiltzailearen pasahitz eguneratua.",
+        "data": {
+          "password": "Pasahitza",
+          "tfa_password": "TFA pasahitza"
+        }
+      },
+      "reconfigure": {
+        "title": "Birkonfiguratu Arloko saioa hasteko datuak",
+        "description": "Eguneratu zure Arlo kontuaren kredentzialak edo bi faktoreko autentifikazioaren datuak.",
+        "data": {
+          "username": "Erabiltzaile-izena",
+          "password": "Pasahitza",
+          "tfa_type": "Bi faktoreko mekanismoa",
+          "tfa_host": "TFA ostalaria",
+          "tfa_username": "TFA erabiltzaile-izena",
+          "tfa_password": "TFA pasahitza",
+          "add_aarlo_prefix": "Erabili `aarlo_` aurrizkia entitateentzat"
+        }
+      }
+    }
+  },
+  "options": {
+    "step": {
+      "general": {
+        "title": "Backend eta multimedia ezarpenak",
+        "description": "Konfiguratu gertaera-jarioaren protokoloa, HTTP bezeroa eta bertako grabazioen biltegiratzea.\nUtzi multimedia-direktorioa hutsik, eskatzen denean transmititzeko.",
+        "data": {
+          "backend": "Gertaera-jarioaren backend-a",
+          "http_backend": "HTTP bezeroaren backend-a",
+          "save_media_to": "Multimedia gordetzeko bidearen txantiloia",
+          "media_retention_days": "Multimedia atxikitzeko epea egunetan (0 mugagabe gordetzeko)",
+          "hide_base_station_alarms": "Ezkutatu oinarri-estazioaren alarmak kokapena dagoenean"
+        }
+      },
+      "alarm_control_panel": {
+        "title": "Alarma-ezarpenak",
+        "description": "Ezarri moduen izenak eta alarmaren beste baldintza batzuk.",
+        "data": {
+          "alarm_control_panel_code": "Alarma armatzeko/desarmatzeko kodea",
+          "alarm_control_panel_disarmed_mode_name": "«Desarmatuta» moduaren izena",
+          "alarm_control_panel_home_mode_name": "«Etxean» moduaren izena",
+          "alarm_control_panel_away_mode_name": "«Kanpoan» moduaren izena",
+          "alarm_control_panel_night_mode_name": "Gaueko moduaren izena",
+          "alarm_control_panel_command_template": "Komando-txantiloia",
+          "alarm_control_panel_trigger_time": "Aktibatze-denbora",
+          "alarm_control_panel_alarm_volume": "Alarmaren bolumena",
+          "alarm_control_panel_code_arm_required": "Armatzeko kodea beharrezkoa",
+          "alarm_control_panel_code_disarm_required": "Desarmatzeko kodea beharrezkoa"
+        }
+      },
+      "binary_sensor": {
+        "title": "Sentsore bitarrak",
+        "description": "Zein sentsore bitar gaitu?\n\nOHARRA: sentsore guztiak ez daude erabilgarri gailu guztietan.",
+        "data": {
+          "binary_sensor_sound": "Soinu-detekzioa",
+          "binary_sensor_motion": "Mugimendu-detekzioa",
+          "sensor_recent_activity": "Duela gutxiko jarduera detektatu da",
+          "binary_sensor_ding": "Txirrinaren sakatzeak",
+          "binary_sensor_cry": "Negar-detekzioa",
+          "binary_sensor_connectivity": "Gailuaren konektibitatea",
+          "binary_sensor_contact": "Irekitze/itxitze sentsoreak",
+          "binary_sensor_light": "Argitasun-sentsoreak",
+          "binary_sensor_tamper": "Manipulazio-detekzioa",
+          "binary_sensor_leak": "Isuri-detekzioa"
+        }
+      },
+      "sensor": {
+        "title": "Sentsoreak",
+        "description": "Zein sentsore gaitu?\nOHARRA: sentsore guztiak ez daude erabilgarri gailu guztietan.",
+        "data": {
+          "sensor_last_capture": "Azken kapturaren ordua",
+          "sensor_total_cameras": "Detektatutako kamera kopuru osoa",
+          "sensor_captured_today": "Gaur kapturatutako bideo/argazki kopurua",
+          "sensor_battery_level": "Gailuaren bateria-maila",
+          "sensor_signal_strength": "WiFi seinalearen indarra",
+          "sensor_temperature": "Gelaren tenperatura",
+          "sensor_humidity": "Gelaren hezetasuna",
+          "sensor_air_quality": "Airearen kalitatea",
+          "event_captions": "Gertaeren deskribapenak"
+        }
+      },
+      "switch": {
+        "title": "Etengailuak",
+        "description": "Zein etengailu gaitu?\nOHARRA: etengailu guztiak ez daude erabilgarri gailu guztietan.",
+        "data": {
+          "switch_snapshot": "Kamerei argazki bat ateratzeko eskatzeko etengailuak",
+          "switch_snapshot_timeout": "Kameraren argazkiaren denbora-muga",
+          "switch_doorbell_silence": "Txirrinaren soinuak isilarazteko etengailuak"
+        }
+      }
+    }
+  },
+  "services": {
+    "camera_request_snapshot": {
+      "name": "Kamerari argazkia eskatu",
+      "description": "Eskatu kamera bati argazki bat ateratzeko."
+    },
+    "camera_request_snapshot_to_file": {
+      "name": "Kamerari argazki bat ateratzeko eta fitxategi batean gordetzeko eskatu",
+      "description": "Eskatu kamera bati argazki bat ateratzeko eta fitxategi batean gordetzeko.",
+      "fields": {
+        "filename": {
+          "name": "Fitxategi-izena",
+          "description": "Gordetzeko fitxategi-izena."
+        }
+      }
+    },
+    "camera_request_video_to_file": {
+      "name": "Kamerari bideo bat grabatzeko eta fitxategi batean gordetzeko eskatu",
+      "description": "Eskatu kamera bati bideo bat grabatzeko eta fitxategi batean gordetzeko.",
+      "fields": {
+        "filename": {
+          "name": "Fitxategi-izena",
+          "description": "Gordetzeko fitxategi-izena."
+        }
+      }
+    },
+    "camera_stop_activity": {
+      "name": "Kameraren jarduera gelditu",
+      "description": "Eskatu kamera bati egiten ari dena egiteari uzteko."
+    },
+    "camera_start_recording": {
+      "name": "Kameraren grabaketa hasi",
+      "description": "Eskatu kamera bati liburutegian grabatzen hasteko.",
+      "fields": {
+        "duration": {
+          "name": "Iraupena",
+          "description": "Zenbat denboran grabatu."
+        }
+      }
+    },
+    "camera_stop_recording": {
+      "name": "Kameraren grabaketa gelditu",
+      "description": "Eskatu kamera bati grabatzeari uzteko."
+    },
+    "restart_device": {
+      "name": "Gailu bat berrabiarazten saiatu",
+      "description": "Eskatu gailu bati berrabiarazteko (administratzaile-baimenak behar dira)."
+    },
+    "alarm_set_mode": {
+      "name": "Alarmaren modua ezarri",
+      "description": "Aldatu oinarri-estazioaren modua.",
+      "fields": {
+        "mode": {
+          "name": "Modua",
+          "description": "Ezarri beharreko modua."
+        }
+      }
+    },
+    "siren_on": {
+      "name": "Sirena piztu",
+      "description": "Piztu sirena bat emandako bolumenarekin eta emandako iraupenarekin.",
+      "fields": {
+        "volume": {
+          "name": "Bolumena",
+          "description": "Zer bolumenarekin jo."
+        },
+        "duration": {
+          "name": "Iraupena",
+          "description": "Zenbat denboran jo."
+        }
+      }
+    },
+    "siren_off": {
+      "name": "Sirena itzali",
+      "description": "Itzali sirena bat."
+    },
+    "sirens_on": {
+      "name": "Sirenak piztu",
+      "description": "Piztu sirena guztiak emandako bolumenarekin eta emandako iraupenarekin.",
+      "fields": {
+        "volume": {
+          "name": "Bolumena",
+          "description": "Zer bolumenarekin jo."
+        },
+        "duration": {
+          "name": "Iraupena",
+          "description": "Zenbat denboran jo."
+        }
+      }
+    },
+    "sirens_off": {
+      "name": "Sirenak itzali",
+      "description": "Itzali sirena guztiak."
+    },
+    "inject_response": {
+      "name": "Pakete faltsu bat injektatu",
+      "description": "Probetarako, injektatu pakete faltsu bat gertaera-jarioan.",
+      "fields": {
+        "filename": {
+          "name": "Fitxategi-izena",
+          "description": "Paketea daukan fitxategiaren izena."
+        }
+      }
+    }
+  },
+  "issues": {
+    "restricted_access": {
+      "title": "{device_name} gailuaren sarbide-eskubideak mugatuta daude",
+      "description": "{device_name} beste Arlo kontu batetik partekatuta dago, 'Baimendu sarbide-eskubideak' aukera gaitu gabe (userRole: {user_role}).\\n\\nBaliteke kontrol-eginbideak, gaitasunak eta zuzeneko transmisioak falta izatea edo ez funtzionatzea.\\n\\nHori konpontzeko, ireki Arlo aplikazioa kontu nagusian, joan **Ezarpenak → Sarbide-kontrola / Eman sarbidea** atalera, hautatu kontu hau eta gaitu **Baimendu sarbide-eskubideak** aukera gailu honetarako."
+    }
+  }
+}
