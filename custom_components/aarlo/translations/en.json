@@ -5,12 +5,19 @@
       "reauth_successful": "Re-authentication was successful.",
       "reauth_failed": "Re-authentication failed.",
       "reconfigure_successful": "Reconfiguration was successful",
-      "reconfigure_failed": "Reconfiguration failed."
+      "reconfigure_failed": "Reconfiguration failed.",
+      "rate_limited": "Arlo is limiting sign-ins for this account. Wait a day before trying again, because more attempts can make it last longer."
     },
     "error": {
       "missing_imap_fields": "Please fill in all the TFA fields for IMAP.",
       "missing_restapi_fields": "Please fill in all the TFA fields for RESTAPI.",
-      "invalid_auth": "Invalid username or password."
+      "invalid_auth": "Invalid username or password.",
+      "cannot_connect": "Could not sign in to Arlo. See the Home Assistant log for the reason.",
+      "rate_limited": "Arlo is limiting sign-ins for this account. Wait a day before trying again, because more attempts can make it last longer.",
+      "no_code_factors": "This Arlo account has no email address or phone number that can receive a code.",
+      "send_code_failed": "Arlo could not send a code that way. Try again or pick another one.",
+      "wrong_code": "Arlo did not accept that code. Check it and try again.",
+      "code_failed": "Arlo ended that sign-in. Pick where to send a new code."
     },
     "step": {
       "user": {
@@ -47,6 +54,27 @@
           "tfa_username": "TFA Username",
           "tfa_password": "TFA Password",
           "add_aarlo_prefix": "Use `aarlo_` prefix for entities"
+        }
+      },
+      "reauth_code": {
+        "title": "Arlo needs a new code",
+        "description": "Arlo wants to verify {username} again. Submit to choose where to send a code. Only enter a password if it has changed.",
+        "data": {
+          "password": "New password (optional)"
+        }
+      },
+      "choose_factor": {
+        "title": "Send a code",
+        "description": "Arlo will send a code when you submit.",
+        "data": {
+          "factor_id": "Send it to"
+        }
+      },
+      "enter_code": {
+        "title": "Enter the code",
+        "description": "Arlo sent a code to {factor}.",
+        "data": {
+          "code": "Code"
         }
       }
     }

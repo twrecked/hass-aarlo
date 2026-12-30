@@ -6,6 +6,7 @@ from typing import Any
 
 from homeassistant import config_entries
 from homeassistant.const import (
+    CONF_CODE,
     CONF_NAME,
     CONF_PASSWORD,
     CONF_USERNAME,
@@ -13,6 +14,7 @@ from homeassistant.const import (
 from homeassistant.core import callback
 from homeassistant.helpers.selector import SelectOptionDict, \
     SelectSelector, SelectSelectorConfig, SelectSelectorMode
+from pyaarlo import ArloLogin, LoginStep
 
 from .const import (
     CONF_DEVICE_FIRST_NAMING,
@@ -22,6 +24,7 @@ from .const import (
     CONF_EVENT_CAPTIONS,
     DEFAULT_EVENT_CAPTIONS,
     CONF_TFA_HOST,
+    CONF_TFA_MANUAL_CODE,
     CONF_TFA_PASSWORD,
     CONF_TFA_SOURCE,
     CONF_TFA_TYPE,
@@ -32,12 +35,17 @@ from .const import (
     STATE_ALARM_ARLO_HOME,
     STATE_ALARM_ARLO_NIGHT
 )
-from .cfg import UpgradeCfg, _async_load_yaml, _default_config_file
+from .cfg import BlendedCfg, PyaarloCfg, UpgradeCfg, _async_load_yaml, _default_config_file
 
 
 _LOGGER = logging.getLogger(__name__)
 
 DEFAULT_IMPORTED_NAME = "imported"
+
+CONF_FACTOR_ID = "factor_id"
+
+# The factors that send a code the user can type in.
+CODE_FACTOR_TYPES = {"EMAIL": "Email", "SMS": "SMS"}
 
 # TFA types. We actually map these to the correct source/type pairing.
 TFA_TYPES = [
@@ -45,6 +53,7 @@ TFA_TYPES = [
     SelectOptionDict(value="IMAP", label="IMAP"),
     SelectOptionDict(value="PUSH", label="PUSH"),
     SelectOptionDict(value="RESTAPI", label="RESTAPI"),
+    SelectOptionDict(value="CODE", label="CODE (type it in yourself)"),
 ]
 TFA_SELECTOR = SelectSelector(
     SelectSelectorConfig(
@@ -78,6 +87,21 @@ HTTP_BACKEND_SELECTOR = SelectSelector(
 )
 
 
+def _factor_label(factor: dict[str, Any]) -> str:
+    name = factor.get("displayName") or factor.get("factorNickname") or "?"
+    return f"{name} ({CODE_FACTOR_TYPES[str(factor['factorType']).upper()]})"
+
+
+def _login_error(last_error: str | None) -> str:
+    """Turn a pyaarlo login error into a form error."""
+    last_error = last_error or ""
+    if any(err in last_error.lower() for err in ("rate limit", "too many requests", "too many unsuccessful")):
+        return "rate_limited"
+    if "login failed: 401" in last_error or "9015" in last_error:
+        return "invalid_auth"
+    return "cannot_connect"
+
+
 class AarloFlowHandler(config_entries.ConfigFlow, domain=COMPONENT_DOMAIN):
     """Aarlo config flow."""
 
@@ -103,6 +127,12 @@ class AarloFlowHandler(config_entries.ConfigFlow, domain=COMPONENT_DOMAIN):
         self._device_first_naming: bool = True
         self._reauth_entry: config_entries.ConfigEntry | None = None
         self._reconfigure_entry: config_entries.ConfigEntry | None = None
+
+        # State for a login where the user types in the code.
+        self._login: ArloLogin | None = None
+        self._login_data: dict[str, Any] = {}
+        self._login_title: str = ""
+        self._factor: dict[str, Any] = {}
 
     def _get_entry(self) -> config_entries.ConfigEntry | None:
         """Get the target config entry for reauth or reconfigure."""
@@ -176,8 +206,140 @@ class AarloFlowHandler(config_entries.ConfigFlow, domain=COMPONENT_DOMAIN):
                     CONF_TFA_USERNAME: info[CONF_TFA_USERNAME],
                     CONF_TFA_PASSWORD: info[CONF_TFA_PASSWORD],
                 })
+        elif tfa_choice == "CODE":
+            # Nobody is there to type in a code when the integration logs in,
+            # so it uses "none" and relies on Arlo trusting this browser.
+            # The flag tells it to ask for a new code when that trust ends.
+            config.update({
+                CONF_TFA_TYPE: "none",
+                "tfa": "none",
+                CONF_TFA_MANUAL_CODE: True,
+            })
 
         return config, errors
+
+    async def _async_start_login(self, data: dict[str, Any], title: str = "") -> str | None:
+        """Log in with the password, ahead of asking for a code.
+
+        `data` is saved in the config entry once the login is complete.
+        Returns an error for the form, or None if the flow can move on.
+        """
+        await self._async_close_login()
+
+        # Use the options the integration will use. That way it finds the
+        # session, cookies and trusted browser we save here.
+        cfg = BlendedCfg(self.hass)
+        entry = self._get_entry() if self.source != config_entries.SOURCE_USER else None
+        await cfg.async_load_and_merge(data, entry.options if entry else {})
+        login = ArloLogin(**PyaarloCfg.create_options(self.hass, cfg.domain_config))
+        self._login = login
+
+        step = await login.start()
+        if step == LoginStep.NEEDS_FACTOR and not self._code_factors():
+            error = "no_code_factors"
+        elif step in (LoginStep.SUCCESS, LoginStep.NEEDS_FACTOR):
+            self._login_data = data
+            self._login_title = title
+            if step == LoginStep.SUCCESS:
+                await self._async_close_login()
+            return None
+        else:
+            _LOGGER.warning("login failed: %s", login.last_error)
+            error = _login_error(login.last_error)
+        await self._async_close_login()
+        return error
+
+    async def _async_continue_login(self) -> Any:
+        """Ask for a code, or finish if Arlo didn't want one."""
+        if self._login is None:
+            return self._async_finish_login()
+        return await self.async_step_choose_factor()
+
+    async def _async_close_login(self) -> None:
+        login, self._login = self._login, None
+        if login is not None:
+            await login.close()
+
+    @callback
+    def _async_finish_login(self) -> Any:
+        """Arlo trusts us now, save the entry."""
+        if self.source == config_entries.SOURCE_USER:
+            return self.async_create_entry(title=self._login_title, data=self._login_data)
+        entry = self._get_entry()
+        reauth = self.source == config_entries.SOURCE_REAUTH
+        if entry is None:
+            return self.async_abort(reason="reauth_failed" if reauth else "reconfigure_failed")
+        return self.async_update_reload_and_abort(
+            entry,
+            data=self._login_data,
+            reason="reauth_successful" if reauth else "reconfigure_successful",
+        )
+
+    def _code_factors(self) -> list[dict[str, Any]]:
+        return [
+            f for f in (self._login.factors if self._login else [])
+            if str(f.get("factorType", "")).upper() in CODE_FACTOR_TYPES
+        ]
+
+    async def async_step_choose_factor(
+            self, user_input: dict[str, Any] | None = None, error: str | None = None
+    ) -> Any:
+        """Let the user pick where Arlo sends the code."""
+        errors: dict[str, str] = {"base": error} if error else {}
+        factors = self._code_factors()
+
+        if user_input is not None and self._login is not None:
+            self._factor = next(f for f in factors if f["factorId"] == user_input[CONF_FACTOR_ID])
+            if await self._login.choose_factor(self._factor["factorId"]) == LoginStep.AWAITING_CODE:
+                return await self.async_step_enter_code()
+            _LOGGER.warning("unable to send a code: %s", self._login.last_error)
+            if _login_error(self._login.last_error) == "rate_limited":
+                return self.async_abort(reason="rate_limited")
+            errors["base"] = "send_code_failed"
+
+        selector = SelectSelector(
+            SelectSelectorConfig(
+                options=[
+                    SelectOptionDict(value=f["factorId"], label=_factor_label(f)) for f in factors
+                ],
+                mode=SelectSelectorMode.LIST,
+            )
+        )
+        return self.async_show_form(
+            step_id="choose_factor",
+            data_schema=vol.Schema({vol.Required(CONF_FACTOR_ID): selector}),
+            errors=errors,
+        )
+
+    async def async_step_enter_code(self, user_input: dict[str, Any] | None = None) -> Any:
+        """Finish the login with the code Arlo sent."""
+        errors: dict[str, str] = {}
+
+        if user_input is not None and self._login is not None:
+            step = await self._login.submit_code(user_input[CONF_CODE].strip())
+            if step == LoginStep.SUCCESS:
+                await self._async_close_login()
+                return self._async_finish_login()
+            _LOGGER.warning("code not accepted: %s", self._login.last_error)
+            # Trying again can make Arlo's block last longer, so don't offer it.
+            if _login_error(self._login.last_error) == "rate_limited":
+                return self.async_abort(reason="rate_limited")
+            if step != LoginStep.AWAITING_CODE:
+                return await self.async_step_choose_factor(error="code_failed")
+            errors["base"] = "wrong_code"
+
+        return self.async_show_form(
+            step_id="enter_code",
+            data_schema=vol.Schema({vol.Required(CONF_CODE): str}),
+            description_placeholders={"factor": _factor_label(self._factor)},
+            errors=errors,
+        )
+
+    @callback
+    def async_remove(self) -> None:
+        """The flow is over, drop any half finished login."""
+        if self._login is not None:
+            self.hass.async_create_task(self._async_close_login())
 
     async def async_step_user(self, info: dict | None = None):
         """Handle user initiated flow."""
@@ -194,10 +356,15 @@ class AarloFlowHandler(config_entries.ConfigFlow, domain=COMPONENT_DOMAIN):
                 _LOGGER.debug(f"aarlo-config={config}")
                 name = info.get(CONF_NAME, "").strip() if isinstance(info.get(CONF_NAME), str) else ""
                 title = name if name else f"Aarlo for {info[CONF_USERNAME]}"
-                return self.async_create_entry(
-                    title=title,
-                    data=config
-                )
+                if not config.get(CONF_TFA_MANUAL_CODE):
+                    return self.async_create_entry(
+                        title=title,
+                        data=config
+                    )
+                error = await self._async_start_login(config, title)
+                if error is None:
+                    return await self._async_continue_login()
+                errors["base"] = error
 
             # Pass broken one into the GUI.
             self._name = info.get(CONF_NAME, "")
@@ -236,26 +403,36 @@ class AarloFlowHandler(config_entries.ConfigFlow, domain=COMPONENT_DOMAIN):
         if not entry:
             return self.async_abort(reason="reauth_failed")
 
+        manual_code = entry.data.get(CONF_TFA_MANUAL_CODE, False)
         errors: dict[str, str] = {}
         if user_input is not None:
             new_data = dict(entry.data)
-            new_data[CONF_PASSWORD] = user_input[CONF_PASSWORD]
+            if user_input.get(CONF_PASSWORD):
+                new_data[CONF_PASSWORD] = user_input[CONF_PASSWORD]
             if user_input.get(CONF_TFA_PASSWORD):
                 new_data[CONF_TFA_PASSWORD] = user_input[CONF_TFA_PASSWORD]
 
-            if hasattr(self, "async_update_reload_and_abort"):
+            if manual_code:
+                error = await self._async_start_login(new_data)
+                if error is None:
+                    return await self._async_continue_login()
+                errors["base"] = error
+            elif hasattr(self, "async_update_reload_and_abort"):
                 return self.async_update_reload_and_abort(
                     entry,
                     data=new_data,
                     reason="reauth_successful",
                 )
-            if hasattr(self, "hass") and self.hass:
-                self.hass.config_entries.async_update_entry(entry, data=new_data)
-                await self.hass.config_entries.async_reload(entry.entry_id)
-            return self.async_abort(reason="reauth_successful")
+            else:
+                if hasattr(self, "hass") and self.hass:
+                    self.hass.config_entries.async_update_entry(entry, data=new_data)
+                    await self.hass.config_entries.async_reload(entry.entry_id)
+                return self.async_abort(reason="reauth_successful")
 
+        # Usually it's only the code that is needed again.
+        password_key = vol.Optional(CONF_PASSWORD) if manual_code else vol.Required(CONF_PASSWORD)
         schema_dict: dict[Any, Any] = {
-            vol.Required(CONF_PASSWORD): str,
+            password_key: str,
         }
         tfa_raw = str(entry.data.get("tfa") or entry.data.get(CONF_TFA_TYPE, "")).lower()
         if tfa_raw in ("email", "email:imap", "imap"):
@@ -263,11 +440,15 @@ class AarloFlowHandler(config_entries.ConfigFlow, domain=COMPONENT_DOMAIN):
 
         username = entry.data.get(CONF_USERNAME, "")
         return self.async_show_form(
-            step_id="reauth_confirm",
+            step_id="reauth_code" if manual_code else "reauth_confirm",
             data_schema=vol.Schema(schema_dict),
             description_placeholders={"username": username},
             errors=errors,
         )
+
+    async def async_step_reauth_code(self, user_input: dict[str, Any] | None = None) -> Any:
+        """Reauth when the user types in the code. Same step, other text."""
+        return await self.async_step_reauth_confirm(user_input)
 
     async def async_step_reconfigure(self, user_input: dict[str, Any] | None = None) -> Any:
         """Handle voluntary reconfiguration of credentials and TFA settings."""
@@ -280,22 +461,31 @@ class AarloFlowHandler(config_entries.ConfigFlow, domain=COMPONENT_DOMAIN):
             config, errors = self._process_flow_input(user_input)
             if not errors:
                 new_data = dict(entry.data)
+                new_data.pop(CONF_TFA_MANUAL_CODE, None)
                 new_data.update(config)
-                if hasattr(self, "async_update_reload_and_abort"):
+                if config.get(CONF_TFA_MANUAL_CODE):
+                    error = await self._async_start_login(new_data)
+                    if error is None:
+                        return await self._async_continue_login()
+                    errors["base"] = error
+                elif hasattr(self, "async_update_reload_and_abort"):
                     return self.async_update_reload_and_abort(
                         entry,
                         data=new_data,
                         reason="reconfigure_successful",
                     )
-                if hasattr(self, "hass") and self.hass:
-                    self.hass.config_entries.async_update_entry(entry, data=new_data)
-                    await self.hass.config_entries.async_reload(entry.entry_id)
-                return self.async_abort(reason="reconfigure_successful")
+                else:
+                    if hasattr(self, "hass") and self.hass:
+                        self.hass.config_entries.async_update_entry(entry, data=new_data)
+                        await self.hass.config_entries.async_reload(entry.entry_id)
+                    return self.async_abort(reason="reconfigure_successful")
 
         # Map existing TFA to selector value
         tfa_type_val = "IMAP"
         tfa_raw = str(entry.data.get("tfa") or entry.data.get(CONF_TFA_TYPE, "")).lower()
-        if tfa_raw in ("none",):
+        if entry.data.get(CONF_TFA_MANUAL_CODE):
+            tfa_type_val = "CODE"
+        elif tfa_raw in ("none",):
             tfa_type_val = "NONE"
         elif tfa_raw in ("push",):
             tfa_type_val = "PUSH"

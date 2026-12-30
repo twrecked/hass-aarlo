@@ -131,7 +131,7 @@ From the Home Assistant UI:
 |---|---|
 | **Username** | Your dedicated Arlo account email address |
 | **Password** | Your dedicated Arlo account password |
-| **Two Factor Mechanism** | Select **IMAP** (recommended), **PUSH**, or **NONE** |
+| **Two Factor Mechanism** | Select **IMAP** (recommended), **PUSH**, **CODE**, or **NONE** |
 | **TFA Username** | Your IMAP email username |
 | **TFA Password** | Your IMAP email password or app-specific password |
 | **TFA Host** | Your IMAP server hostname (e.g. `imap.gmail.com`) |
@@ -140,7 +140,7 @@ From the Home Assistant UI:
 
 ## Two-Factor Authentication (2FA)
 
-Arlo requires two-step verification. Three methods are supported:
+Arlo requires two-step verification. Four methods are supported:
 
 ### 1. IMAP (`email:imap`) — Strongly Recommended
 Automates two-factor authentication headlessly. When Arlo sends an email with a 6-digit code, _Aarlo_ checks your inbox over IMAP, extracts the code, and completes login without manual intervention.
@@ -160,6 +160,9 @@ Arlo sends a push notification to your phone. You must open the official Arlo ap
 
 ### 3. SMS (`sms`)
 Requires manual verification code entry.
+
+### 4. Code (typed in by hand)
+Select **CODE** and _Aarlo_ signs in during setup, lets you pick which email address or phone number Arlo sends a code to, and asks you to type it in. It never sends a code on its own. When Arlo stops trusting the login, Home Assistant asks you to re-authenticate with a new code, and Arlo devices stay unavailable until you do. Use IMAP if you need unattended logins.
 
 ---
 

@@ -7,6 +7,7 @@ https://github.com/twrecked/hass-aarlo/blob/master/README.md
 
 import asyncio
 import json
+from datetime import timedelta
 import logging
 import pprint
 from typing import Any
@@ -32,6 +33,7 @@ from homeassistant.core import (
 )
 from homeassistant.exceptions import ConfigEntryAuthFailed, ConfigEntryNotReady, HomeAssistantError
 from homeassistant.helpers import config_validation as cv
+from homeassistant.helpers.event import async_track_time_interval
 from homeassistant.helpers.issue_registry import (
     async_create_issue,
     IssueSeverity
@@ -259,6 +261,18 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     arlo = await async_login(hass, domain_config)
     if arlo is None:
         return False
+
+    # Ask for a new code if Arlo stops trusting us while we are running. The
+    # reload stops pyaarlo retrying and starts the reauth.
+    if domain_config.get(CONF_TFA_MANUAL_CODE):
+        @callback
+        def _async_check_trust(_now: Any) -> None:
+            if not arlo.is_connected and _needs_manual_code(domain_config, arlo.last_error):
+                hass.config_entries.async_schedule_reload(entry.entry_id)
+
+        entry.async_on_unload(
+            async_track_time_interval(hass, _async_check_trust, timedelta(minutes=1))
+        )
 
     # We've logged in so create the session config.
     hass.data[COMPONENT_DATA] = arlo
@@ -530,6 +544,15 @@ async def _async_get_or_create_momentary_device_in_registry(
     )
 
 
+def _needs_manual_code(conf: dict, last_error: str | None) -> bool:
+    """Has Arlo stopped trusting us, so the user has to type in a new code?
+
+    These logins use a `none` factor, which pyaarlo fails to find - without
+    sending out any codes - when Arlo wants 2FA again.
+    """
+    return bool(conf.get(CONF_TFA_MANUAL_CODE)) and "2fa: no none factor" in (last_error or "")
+
+
 async def async_login(hass: HomeAssistant, conf: dict):
     sleep = 15
     attempt = 1
@@ -551,6 +574,10 @@ async def async_login(hass: HomeAssistant, conf: dict):
             await arlo.stop()
             if isinstance(retry_after, int) and retry_after > 0:
                 raise ConfigEntryNotReady(f"Arlo login rate limited for {retry_after}s")
+
+            # Only the user can fix this, trying again won't help.
+            if _needs_manual_code(conf, last_err):
+                raise ConfigEntryAuthFailed("Arlo needs a new two factor code")
 
             # Fail fast if credentials were explicitly rejected by Arlo
             if any(err in last_err for err in ("Password not correct", "9015", "login failed: 401")):
